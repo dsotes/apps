@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 Test de Países y Capitales de África</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .container {
+    background: rgba(255,255,255,.95);
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 640px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,.4);
+  }
+  h1 {
+    font-size: 1.6rem;
+    text-align: center;
+    margin-bottom: 8px;
+    color: #1a1a2e;
+  }
+  .subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 24px;
+    font-size: .9rem;
+  }
+  .mode-selector {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+  .mode-btn {
+    padding: 10px 28px;
+    border: 2px solid #2c5364;
+    border-radius: 40px;
+    background: transparent;
+    color: #2c5364;
+    font-weight: 600;
+    font-size: .95rem;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .mode-btn:hover { background: #e3f0f5; }
+  .mode-btn.active {
+    background: #2c5364;
+    color: #fff;
+  }
+  .settings {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .settings label {
+    font-size: .9rem;
+    color: #444;
+  }
+  .settings select {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #bbb;
+    font-size: .9rem;
+  }
+  .quiz-area { display: none; }
+  .quiz-area.active { display: block; }
+  .progress {
+    margin-bottom: 16px;
+    font-size: .85rem;
+    color: #666;
+    text-align: center;
+  }
+  .question {
+    font-size: 1.3rem;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 24px;
+    color: #1a1a2e;
+    min-height: 3.2rem;
+  }
+  .question .highlight {
+    color: #c0392b;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .option-btn {
+    padding: 14px 8px;
+    border: 2px solid #dce1e8;
+    border-radius: 14px;
+    background: #f8f9fb;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all .15s;
+    text-align: center;
+  }
+  .option-btn:hover:not(.disabled) {
+    border-color: #2c5364;
+    background: #eef5f8;
+  }
+  .option-btn.correct {
+    border-color: #27ae60;
+    background: #d4efdf;
+    cursor: default;
+  }
+  .option-btn.wrong {
+    border-color: #e74c3c;
+    background: #fadbd8;
+    cursor: default;
+  }
+  .option-btn.disabled { cursor: default; opacity: .7; }
+  .difficult-input-area {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    justify-content: center;
+  }
+  .difficult-input-area input {
+    flex: 1;
+    max-width: 300px;
+    padding: 12px 16px;
+    border: 2px solid #dce1e8;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .difficult-input-area input:focus { border-color: #2c5364; }
+  .difficult-input-area input:disabled { background: #f0f0f0; }
+  .difficult-input-area button {
+    padding: 12px 24px;
+    background: #2c5364;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: .95rem;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .difficult-input-area button:hover { background: #1f3d4b; }
+  .difficult-input-area button:disabled { background: #95a5a6; cursor: default; }
+  .feedback {
+    text-align: center;
+    font-weight: 500;
+    min-height: 2rem;
+    margin-bottom: 12px;
+  }
+  .feedback.correct { color: #27ae60; }
+  .feedback.wrong { color: #e74c3c; }
+  .feedback.partial { color: #f39c12; }
+  .next-btn {
+    display: block;
+    margin: 0 auto;
+    padding: 12px 40px;
+    background: #c0392b;
+    color: #fff;
+    border: none;
+    border-radius: 40px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .next-btn:hover { background: #a93226; }
+  .next-btn.hidden { display: none; }
+  .result-area {
+    display: none;
+    text-align: center;
+  }
+  .result-area.active { display: block; }
+  .result-area h2 { font-size: 1.5rem; margin-bottom: 8px; color: #1a1a2e; }
+  .result-area .total-score {
+    font-size: 3rem;
+    font-weight: 800;
+    color: #2c5364;
+    margin: 12px 0;
+  }
+  .result-area .detail {
+    color: #555;
+    margin-bottom: 20px;
+    font-size: .95rem;
+  }
+  .result-area .restart-btn {
+    padding: 12px 40px;
+    background: #2c5364;
+    color: #fff;
+    border: none;
+    border-radius: 40px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .result-area .restart-btn:hover { background: #1f3d4b; }
+  .num-questions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .start-area {
+    text-align: center;
+  }
+  .start-btn {
+    padding: 14px 48px;
+    background: #27ae60;
+    color: #fff;
+    border: none;
+    border-radius: 40px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background .15s;
+    margin-top: 12px;
+  }
+  .start-btn:hover { background: #1e8449; }
+  @media (max-width: 500px) {
+    .container { padding: 24px 16px; }
+    .options { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+  <h1>🌍 Países y Capitales de África</h1>
+  <p class="subtitle">Pon a prueba tus conocimientos</p>
+
+  <!-- Pantalla de inicio -->
+  <div id="startScreen">
+    <div class="mode-selector">
+      <button class="mode-btn active" data-mode="easy">😊 Fácil</button>
+      <button class="mode-btn" data-mode="hard">😈 Difícil</button>
+    </div>
+    <div class="settings">
+      <div class="num-questions">
+        <label for="numQ">Preguntas:</label>
+        <select id="numQ">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="15">15</option>
+          <option value="20">20</option>
+          <option value="54">Todas (54)</option>
+        </select>
+      </div>
+    </div>
+    <div class="start-area">
+      <button class="start-btn" id="startBtn">Comenzar test</button>
+    </div>
+  </div>
+
+  <!-- Pantalla de juego -->
+  <div class="quiz-area" id="quizArea">
+    <div class="progress" id="progress"></div>
+    <div class="question" id="question"></div>
+
+    <!-- Fácil -->
+    <div class="options" id="optionsContainer"></div>
+
+    <!-- Difícil -->
+    <div class="difficult-input-area" id="difficultArea">
+      <input type="text" id="answerInput" placeholder="Escribe tu respuesta..." autocomplete="off">
+      <button id="submitAnswerBtn">Responder</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn hidden" id="nextBtn">Siguiente →</button>
+  </div>
+
+  <!-- Resultados -->
+  <div class="result-area" id="resultArea">
+    <h2>🎉 Test completado</h2>
+    <div class="total-score" id="totalScore">0</div>
+    <div class="detail" id="resultDetail"></div>
+    <button class="restart-btn" id="restartBtn">Volver a jugar</button>
+  </div>
+</div>
+
+<script>
+const COUNTRIES = [
+  ["Argelia", "Argel"],
+  ["Angola", "Luanda"],
+  ["Benín", "Porto-Novo"],
+  ["Botsuana", "Gaborone"],
+  ["Burkina Faso", "Uagadugú"],
+  ["Burundi", "Gitega"],
+  ["Cabo Verde", "Praia"],
+  ["Camerún", "Yaundé"],
+  ["República Centroafricana", "Bangui"],
+  ["Chad", "Yamena"],
+  ["Comoras", "Moroni"],
+  ["Congo", "Brazzaville"],
+  ["República Democrática del Congo", "Kinsasa"],
+  ["Costa de Marfil", "Yamusukro"],
+  ["Yibuti", "Yibuti"],
+  ["Egipto", "El Cairo"],
+  ["Guinea Ecuatorial", "Malabo"],
+  ["Eritrea", "Asmara"],
+  ["Esuatini", "Mbabane"],
+  ["Etiopía", "Adís Abeba"],
+  ["Gabón", "Libreville"],
+  ["Gambia", "Banjul"],
+  ["Ghana", "Acra"],
+  ["Guinea", "Conakri"],
+  ["Guinea-Bisáu", "Bisáu"],
+  ["Kenia", "Nairobi"],
+  ["Lesoto", "Maseru"],
+  ["Liberia", "Monrovia"],
+  ["Libia", "Trípoli"],
+  ["Madagascar", "Antananarivo"],
+  ["Malaui", "Lilongüe"],
+  ["Mali", "Bamako"],
+  ["Marruecos", "Rabat"],
+  ["Mauricio", "Puerto Luis"],
+  ["Mauritania", "Nuakchot"],
+  ["Mozambique", "Maputo"],
+  ["Namibia", "Windhoek"],
+  ["Níger", "Niamey"],
+  ["Nigeria", "Abuya"],
+  ["Ruanda", "Kigali"],
+  ["Santo Tomé y Príncipe", "Santo Tomé"],
+  ["Senegal", "Dakar"],
+  ["Seychelles", "Victoria"],
+  ["Sierra Leona", "Freetown"],
+  ["Somalia", "Mogadiscio"],
+  ["Sudáfrica", "Pretoria"],
+  ["Sudán del Sur", "Yuba"],
+  ["Sudán", "Jartum"],
+  ["Tanzania", "Dodoma"],
+  ["Togo", "Lomé"],
+  ["Túnez", "Túnez"],
+  ["Uganda", "Kampala"],
+  ["Zambia", "Lusaka"],
+  ["Zimbabue", "Harare"]
+];
+
+// --- Estado global ---
+let mode = 'easy';
+let totalQuestions = 10;
+let questions = [];
+let currentIndex = 0;
+let score = 0;
+let answered = false;
+let results = [];
+
+// --- Elementos DOM ---
+const $ = id => document.getElementById(id);
+const startScreen = $('startScreen');
+const quizArea = $('quizArea');
+const resultArea = $('resultArea');
+const progress = $('progress');
+const question = $('question');
+const optionsContainer = $('optionsContainer');
+const difficultArea = $('difficultArea');
+const answerInput = $('answerInput');
+const submitAnswerBtn = $('submitAnswerBtn');
+const feedback = $('feedback');
+const nextBtn = $('nextBtn');
+const totalScore = $('totalScore');
+const resultDetail = $('resultDetail');
+const restartBtn = $('restartBtn');
+const startBtn = $('startBtn');
+const numQ = $('numQ');
+
+// --- Modo selector ---
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+  });
+});
+
+// --- Barajar (Fisher–Yates) ---
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// --- Generar preguntas ---
+function generateQuestions() {
+  const all = [];
+  // Dos tipos de pregunta: "¿Cuál es la capital de X?" y "¿De qué país es capital X?"
+  COUNTRIES.forEach(([country, capital]) => {
+    all.push({ country, capital, type: 'country' });  // pregunta por capital
+    all.push({ country, capital, type: 'capital' });  // pregunta por país
+  });
+  const selected = shuffle(all).slice(0, totalQuestions);
+  return selected;
+}
+
+// --- Obtener distractor ---
+function getDistractors(correct, exclude, count) {
+  const pool = [];
+  COUNTRIES.forEach(([c, cap]) => {
+    const val = exclude === 'country' ? c : cap;
+    if (val !== correct) pool.push(val);
+  });
+  return shuffle(pool).slice(0, count);
+}
+
+// --- Render pregunta modo fácil ---
+function renderEasy() {
+  const q = questions[currentIndex];
+  const correctAnswer = q.type === 'country' ? q.capital : q.country;
+  const distractors = getDistractors(correctAnswer, q.type, 3);
+  const opts = shuffle([correctAnswer, ...distractors]);
+
+  question.innerHTML = q.type === 'country'
+    ? `¿Cuál es la capital de <span class="highlight">${q.country}</span>?`
+    : `¿De qué país es capital <span class="highlight">${q.capital}</span>?`;
+
+  optionsContainer.innerHTML = '';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.dataset.value = opt;
+    btn.addEventListener('click', () => handleEasyClick(btn, opt, correctAnswer));
+    optionsContainer.appendChild(btn);
+  });
+  optionsContainer.style.display = 'grid';
+  difficultArea.style.display = 'none';
+}
+
+function handleEasyClick(btn, selected, correct) {
+  if (answered) return;
+  answered = true;
+  const allBtns = optionsContainer.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.classList.add('disabled'));
+
+  const isCorrect = selected === correct;
+  if (isCorrect) {
+    btn.classList.add('correct');
+    score += 10;
+    feedback.textContent = '✅ ¡Correcto!';
+    feedback.className = 'feedback correct';
+    results.push({ q: questions[currentIndex], given: selected, correct, points: 10 });
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b => { if (b.dataset.value === correct) b.classList.add('correct'); });
+    feedback.textContent = `❌ Incorrecto. La respuesta era: ${correct}`;
+    feedback.className = 'feedback wrong';
+    results.push({ q: questions[currentIndex], given: selected, correct, points: 0 });
+  }
+  nextBtn.classList.remove('hidden');
+}
+
+// --- Render pregunta modo difícil ---
+function renderHard() {
+  const q = questions[currentIndex];
+  question.innerHTML = q.type === 'country'
+    ? `¿Cuál es la capital de <span class="highlight">${q.country}</span>?`
+    : `¿De qué país es capital <span class="highlight">${q.capital}</span>?`;
+
+  optionsContainer.style.display = 'none';
+  difficultArea.style.display = 'flex';
+  answerInput.value = '';
+  answerInput.disabled = false;
+  submitAnswerBtn.disabled = false;
+  answerInput.focus();
+}
+
+function handleHardSubmit() {
+  if (answered) return;
+  const q = questions[currentIndex];
+  const correctAnswer = q.type === 'country' ? q.capital : q.country;
+  const given = answerInput.value.trim();
+  if (!given) return;
+
+  answered = true;
+  answerInput.disabled = true;
+  submitAnswerBtn.disabled = true;
+
+  const a = given.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const b = correctAnswer.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  if (a === b) {
+    score += 10;
+    feedback.textContent = `✅ ¡Perfecto! → ${correctAnswer}`;
+    feedback.className = 'feedback correct';
+    results.push({ q, given, correct: correctAnswer, points: 10 });
+  } else {
+    // Contar caracteres diferentes (Levenshtein distance simple)
+    const dist = levenshtein(a, b);
+    if (dist === 1) {
+      score += 5;
+      feedback.textContent = `⚠️ Casi correcto. Respuesta: ${correctAnswer} (has escrito: "${given}")`;
+      feedback.className = 'feedback partial';
+      results.push({ q, given, correct: correctAnswer, points: 5 });
+    } else {
+      feedback.textContent = `❌ Incorrecto. La respuesta era: ${correctAnswer} (has escrito: "${given}")`;
+      feedback.className = 'feedback wrong';
+      results.push({ q, given, correct: correctAnswer, points: 0 });
+    }
+  }
+  nextBtn.classList.remove('hidden');
+}
+
+// --- Levenshtein distance ---
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+    }
+  }
+  return dp[m][n];
+}
+
+// --- Siguiente pregunta ---
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= questions.length) {
+    showResults();
+    return;
+  }
+  answered = false;
+  feedback.textContent = '';
+  feedback.className = 'feedback';
+  nextBtn.classList.add('hidden');
+  progress.textContent = `Pregunta ${currentIndex + 1} de ${questions.length}`;
+
+  if (mode === 'easy') renderEasy();
+  else renderHard();
+}
+
+// --- Mostrar resultados ---
+function showResults() {
+  quizArea.classList.remove('active');
+  resultArea.classList.add('active');
+  const maxScore = questions.length * 10;
+  totalScore.textContent = `${score} / ${maxScore}`;
+  const pct = Math.round((score / maxScore) * 100);
+  let grade;
+  if (pct === 100) grade = '¡Perfecto! 🏆';
+  else if (pct >= 80) grade = '¡Muy bien! 🌟';
+  else if (pct >= 60) grade = 'Bien 👍';
+  else if (pct >= 40) grade = 'Regular 📖';
+  else grade = 'Sigue practicando 💪';
+  resultDetail.innerHTML = `${pct}% correcto &mdash; ${grade}`;
+}
+
+// --- Iniciar test ---
+function startTest() {
+  totalQuestions = parseInt(numQ.value, 10);
+  questions = generateQuestions();
+
+  // Si eligieron "Todas" pero salieron menos (hay 108 posibles), ok
+  if (totalQuestions > COUNTRIES.length * 2) totalQuestions = COUNTRIES.length * 2;
+
+  currentIndex = 0;
+  score = 0;
+  answered = false;
+  results = [];
+
+  startScreen.style.display = 'none';
+  quizArea.classList.add('active');
+  resultArea.classList.remove('active');
+
+  progress.textContent = `Pregunta 1 de ${questions.length}`;
+  if (mode === 'easy') renderEasy();
+  else renderHard();
+}
+
+// --- Reset ---
+function resetAll() {
+  quizArea.classList.remove('active');
+  resultArea.classList.remove('active');
+  startScreen.style.display = 'block';
+  nextBtn.classList.add('hidden');
+  feedback.textContent = '';
+  feedback.className = 'feedback';
+}
+
+// --- Event listeners ---
+startBtn.addEventListener('click', startTest);
+nextBtn.addEventListener('click', nextQuestion);
+restartBtn.addEventListener('click', resetAll);
+submitAnswerBtn.addEventListener('click', handleHardSubmit);
+answerInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleHardSubmit();
+});
+</script>
+</body>
+</html>
